@@ -1,1228 +1,893 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <title>Shift Calendar — Rahul</title>
-    <style>
-        :root {
-            --bg: #0f1117;
-            --bg2: #161920;
-            --surface: #1e2029;
-            --surface2: #252830;
-            --surface3: #2d3040;
-            --border: rgba(255, 255, 255, 0.08);
-            --border2: rgba(255, 255, 255, 0.14);
-            --text: #f0f0f2;
-            --text2: #9a9baa;
-            --text3: #5e5f72;
-            --radius: 10px;
-            --radius-lg: 16px;
-            --font: 'Inter', system-ui, -apple-system, sans-serif;
-            --s-work: #3b82f6;
-            --s-off: #22c55e;
-            --s-overtime: #f59e0b;
-            --s-sick: #ef4444;
-            --s-holiday: #a855f7;
-            --s-training: #f97316;
-            --s-standby: #06b6d4;
-            --s-work-bg: rgba(59, 130, 246, 0.18);
-            --s-off-bg: rgba(34, 197, 94, 0.18);
-            --s-overtime-bg: rgba(245, 158, 11, 0.18);
-            --s-sick-bg: rgba(239, 68, 68, 0.18);
-            --s-holiday-bg: rgba(168, 85, 247, 0.18);
-            --s-training-bg: rgba(249, 115, 22, 0.18);
-            --s-standby-bg: rgba(6, 182, 212, 0.18);
-            --transition: 0.15s ease;
-        }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0
-        }
-
-        html {
-            font-size: 16px;
-            -webkit-text-size-adjust: 100%
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: var(--font);
-            min-height: 100vh;
-            overflow-x: hidden
-        }
-
-        button {
-            font-family: inherit;
-            cursor: pointer
-        }
-
-        input,
-        textarea {
-            font-family: inherit
-        }
-
-        /* ── LAYOUT ── */
-        #app {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh
-        }
-
-        /* ── TOPBAR ── */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(15, 17, 23, 0.92);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            padding: 0 clamp(12px, 4vw, 28px);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            height: 58px;
-        }
-
-        .topbar-logo {
-            font-size: 15px;
-            font-weight: 700;
-            letter-spacing: -0.3px;
-            color: var(--text);
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .topbar-logo span {
-            color: var(--s-work)
-        }
-
-        .topbar-spacer {
-            flex: 1
-        }
-
-        .year-nav {
-            display: flex;
-            align-items: center;
-            gap: 6px
-        }
-
-        .year-display {
-            font-size: 17px;
-            font-weight: 700;
-            min-width: 54px;
-            text-align: center;
-            letter-spacing: -0.5px;
-        }
-
-        .icon-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            border: 1px solid var(--border2);
-            background: var(--surface2);
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            transition: background var(--transition), border-color var(--transition);
-            flex-shrink: 0;
-        }
-
-        .icon-btn:hover {
-            background: var(--surface3);
-            border-color: rgba(255, 255, 255, 0.22)
-        }
-
-        .icon-btn:active {
-            transform: scale(0.95)
-        }
-
-        .top-actions {
-            display: flex;
-            gap: 6px;
-            align-items: center
-        }
-
-        .clear-btn {
-            font-size: 12px;
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            background: rgba(239, 68, 68, 0.08);
-            color: #ef4444;
-            transition: background var(--transition);
-            white-space: nowrap;
-        }
-
-        .clear-btn:hover {
-            background: rgba(239, 68, 68, 0.18)
-        }
-
-        .export-btn {
-            font-size: 12px;
-            padding: 6px 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border2);
-            background: var(--surface2);
-            color: var(--text2);
-            transition: background var(--transition);
-            white-space: nowrap;
-        }
-
-        .export-btn:hover {
-            background: var(--surface3);
-            color: var(--text)
-        }
-
-        /* ── STATS BAR ── */
-        .stats-bar {
-            display: flex;
-            gap: 6px;
-            padding: 14px clamp(12px, 4vw, 28px);
-            overflow-x: auto;
-            scrollbar-width: none;
-            border-bottom: 1px solid var(--border);
-            background: var(--bg2);
-        }
-
-        .stats-bar::-webkit-scrollbar {
-            display: none
-        }
-
-        .stat-chip {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 12px;
-            border-radius: 30px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            white-space: nowrap;
-            cursor: pointer;
-            transition: border-color var(--transition), background var(--transition);
-            flex-shrink: 0;
-        }
-
-        .stat-chip:hover {
-            border-color: var(--border2);
-            background: var(--surface2)
-        }
-
-        .stat-chip.active-filter {
-            border-width: 1.5px
-        }
-
-        .stat-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 3px;
-            flex-shrink: 0
-        }
-
-        .stat-name {
-            font-size: 12px;
-            color: var(--text2)
-        }
-
-        .stat-count {
-            font-size: 13px;
-            font-weight: 700
-        }
-
-        .stat-chip.active-filter .stat-name {
-            color: var(--text)
-        }
-
-        /* ── MAIN ── */
-        .main {
-            flex: 1;
-            padding: 20px clamp(8px, 3vw, 28px) 40px;
-        }
-
-        /* ── CALENDAR GRID ── */
-        .cal-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-        }
-
-        @media(max-width:1100px) {
-            .cal-grid {
-                grid-template-columns: repeat(3, 1fr)
-            }
-        }
-
-        @media(max-width:780px) {
-            .cal-grid {
-                grid-template-columns: repeat(2, 1fr)
-            }
-        }
-
-        @media(max-width:480px) {
-            .cal-grid {
-                grid-template-columns: 1fr;
-                gap: 10px
-            }
-        }
-
-        /* ── MONTH CARD ── */
-        .month-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            transition: border-color var(--transition);
-        }
-
-        .month-card:hover {
-            border-color: var(--border2)
-        }
-
-        .month-header {
-            padding: 12px 14px 8px;
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .month-name {
-            font-size: 13px;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            color: var(--text)
-        }
-
-        .month-count {
-            font-size: 11px;
-            color: var(--text3)
-        }
-
-        .dow-row {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            padding: 7px 8px 4px;
-            gap: 2px;
-        }
-
-        .dow-label {
-            font-size: 9px;
-            font-weight: 700;
-            text-align: center;
-            color: var(--text3);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .dow-label.weekend {
-            color: #5e5f72
-        }
-
-        .days-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 2px;
-            padding: 0 8px 10px;
-        }
-
-        .day-cell {
-            aspect-ratio: 1;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: 500;
-            cursor: pointer;
-            position: relative;
-            transition: transform var(--transition), opacity var(--transition);
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            border: 1.5px solid transparent;
-        }
-
-        .day-cell:hover:not(.empty) {
-            transform: scale(1.12);
-            z-index: 5
-        }
-
-        .day-cell:active:not(.empty) {
-            transform: scale(0.96)
-        }
-
-        .day-cell.empty {
-            cursor: default;
-            pointer-events: none
-        }
-
-        .day-cell.today {
-            border-color: rgba(255, 255, 255, 0.4) !important;
-            font-weight: 800
-        }
-
-        .day-cell.faded {
-            opacity: 0.25
-        }
-
-        .day-cell.none {
-            color: var(--text3)
-        }
-
-        .day-cell.weekend-none {
-            color: #3d3e4f
-        }
-
-        .day-cell.work {
-            background: var(--s-work-bg);
-            color: var(--s-work);
-            border-color: rgba(59, 130, 246, 0.3)
-        }
-
-        .day-cell.off {
-            background: var(--s-off-bg);
-            color: var(--s-off);
-            border-color: rgba(34, 197, 94, 0.3)
-        }
-
-        .day-cell.overtime {
-            background: var(--s-overtime-bg);
-            color: var(--s-overtime);
-            border-color: rgba(245, 158, 11, 0.3)
-        }
-
-        .day-cell.sick {
-            background: var(--s-sick-bg);
-            color: var(--s-sick);
-            border-color: rgba(239, 68, 68, 0.3)
-        }
-
-        .day-cell.holiday {
-            background: var(--s-holiday-bg);
-            color: var(--s-holiday);
-            border-color: rgba(168, 85, 247, 0.3)
-        }
-
-        .day-cell.training {
-            background: var(--s-training-bg);
-            color: var(--s-training);
-            border-color: rgba(249, 115, 22, 0.3)
-        }
-
-        .day-cell.standby {
-            background: var(--s-standby-bg);
-            color: var(--s-standby);
-            border-color: rgba(6, 182, 212, 0.3)
-        }
-
-        .day-cell.today.none {
-            border-color: rgba(255, 255, 255, 0.4)
-        }
-
-        .note-dot {
-            position: absolute;
-            top: 2px;
-            right: 2px;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: currentColor;
-            opacity: 0.7;
-        }
-
-        /* ── CONTEXT MENU ── */
-        .ctx-menu {
-            position: fixed;
-            z-index: 500;
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 12px;
-            padding: 6px;
-            min-width: 170px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.1s ease;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95)
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1)
-            }
-        }
-
-        .ctx-section {
-            padding: 4px 8px 2px;
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--text3);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-top: 2px
-        }
-
-        .ctx-item {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            color: var(--text);
-            transition: background var(--transition);
-        }
-
-        .ctx-item:hover {
-            background: var(--surface3)
-        }
-
-        .ctx-check {
-            font-size: 11px;
-            margin-left: auto;
-            color: var(--text2)
-        }
-
-        .ctx-color {
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            flex-shrink: 0
-        }
-
-        .ctx-divider {
-            height: 1px;
-            background: var(--border);
-            margin: 4px 0
-        }
-
-        /* ── MODAL ── */
-        .overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 600;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            animation: overlayIn 0.15s ease;
-        }
-
-        @keyframes overlayIn {
-            from {
-                opacity: 0
-            }
-
-            to {
-                opacity: 1
-            }
-        }
-
-        .modal {
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 20px;
-            padding: 24px;
-            width: 100%;
-            max-width: 420px;
-            animation: modalIn 0.18s ease;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        @keyframes modalIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.97)
-            }
-
-            to {
-                opacity: 1;
-                transform: none
-            }
-        }
-
-        .modal-head {
-            margin-bottom: 18px
-        }
-
-        .modal-title {
-            font-size: 17px;
-            font-weight: 700;
-            margin-bottom: 3px
-        }
-
-        .modal-date {
-            font-size: 13px;
-            color: var(--text2)
-        }
-
-        .modal-section {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text3);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 10px
-        }
-
-        .shift-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 20px
-        }
-
-        .shift-opt {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 11px 12px;
-            border-radius: 10px;
-            border: 1.5px solid var(--border);
-            background: transparent;
-            color: var(--text);
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background var(--transition), border-color var(--transition);
-            text-align: left;
-        }
-
-        .shift-opt:hover {
-            background: var(--surface3);
-            border-color: var(--border2)
-        }
-
-        .shift-opt.selected {
-            border-width: 2px
-        }
-
-        .shift-opt-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-            flex-shrink: 0
-        }
-
-        .modal-note {
-            width: 100%;
-            background: var(--surface3);
-            border: 1px solid var(--border2);
-            border-radius: 10px;
-            color: var(--text);
-            font-size: 13px;
-            padding: 10px 12px;
-            resize: vertical;
-            min-height: 70px;
-            margin-bottom: 18px;
-            outline: none;
-            transition: border-color var(--transition);
-        }
-
-        .modal-note:focus {
-            border-color: var(--s-work)
-        }
-
-        .modal-note::placeholder {
-            color: var(--text3)
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end
-        }
-
-        .mbtn {
-            padding: 9px 18px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1.5px solid var(--border2);
-            background: var(--surface3);
-            color: var(--text2);
-            transition: background var(--transition), color var(--transition);
-        }
-
-        .mbtn:hover {
-            background: var(--surface2);
-            color: var(--text)
-        }
-
-        .mbtn-danger {
-            border-color: rgba(239, 68, 68, 0.3);
-            background: rgba(239, 68, 68, 0.08);
-            color: #ef4444
-        }
-
-        .mbtn-danger:hover {
-            background: rgba(239, 68, 68, 0.2)
-        }
-
-        .mbtn-save {
-            background: var(--s-work);
-            border-color: var(--s-work);
-            color: #fff
-        }
-
-        .mbtn-save:hover {
-            background: #2563eb
-        }
-
-        /* ── TOAST ── */
-        .toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 30px;
-            padding: 10px 20px;
-            font-size: 13px;
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-            z-index: 800;
-            animation: toastIn 0.2s ease;
-            pointer-events: none;
-            white-space: nowrap;
-            color: var(--text);
-        }
-
-        @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translateX(-50%) translateY(10px)
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0)
-            }
-        }
-
-        /* ── EMPTY / LEGEND ── */
-        .legend-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            padding: 12px clamp(12px, 4vw, 28px);
-            border-bottom: 1px solid var(--border);
-            background: var(--bg);
-        }
-
-        .leg-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: var(--text2);
-            padding: 4px 9px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            cursor: pointer;
-            transition: border-color var(--transition), background var(--transition);
-            white-space: nowrap;
-        }
-
-        .leg-item:hover,
-        .leg-item.active {
-            border-color: var(--border2);
-            background: var(--surface2)
-        }
-
-        .leg-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 2px;
-            flex-shrink: 0
-        }
-
-        /* ── SCROLLBAR ── */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border2);
-            border-radius: 3px
-        }
-
-        /* ── PRINT ── */
-        @media print {
-
-            .topbar,
-            .stats-bar,
-            .legend-bar {
-                display: none
-            }
-
-            body {
-                background: #fff;
-                color: #000
-            }
-
-            .month-card {
-                border: 1px solid #ddd;
-                break-inside: avoid
-            }
-
-            .cal-grid {
-                grid-template-columns: repeat(3, 1fr)
-            }
-
-            .day-cell.none,
-            .day-cell.weekend-none {
-                color: #aaa
-            }
-        }
-
-        /* ── MOBILE TWEAKS ── */
-        @media(max-width:360px) {
-            .day-cell {
-                font-size: 10px
-            }
-
-            .month-name {
-                font-size: 12px
-            }
-
-            .topbar-logo {
-                font-size: 13px
-            }
-        }
-    </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ShiftTrack</title>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#161920;--surface:#1e2029;--surface2:#252830;--surface3:#2d3040;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0f2;--text2:#9a9baa;--text3:#5e5f72;
+  --radius:10px;--radius-lg:16px;
+  --font:'Inter',system-ui,-apple-system,sans-serif;
+  --s-work:#3b82f6;--s-off:#22c55e;--s-overtime:#f59e0b;--s-sick:#ef4444;
+  --s-holiday:#a855f7;--s-training:#f97316;--s-standby:#06b6d4;
+  --s-work-bg:rgba(59,130,246,0.18);--s-off-bg:rgba(34,197,94,0.18);
+  --s-overtime-bg:rgba(245,158,11,0.18);--s-sick-bg:rgba(239,68,68,0.18);
+  --s-holiday-bg:rgba(168,85,247,0.18);--s-training-bg:rgba(249,115,22,0.18);
+  --s-standby-bg:rgba(6,182,212,0.18);
+  --transition:0.15s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font-family:inherit}
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(15,17,23,0.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);padding:0 clamp(10px,3.5vw,28px);
+  display:flex;align-items:center;gap:10px;height:56px;
+}
+.topbar-logo{font-size:15px;font-weight:800;letter-spacing:-0.5px;color:var(--text);white-space:nowrap;flex-shrink:0}
+.topbar-logo span{color:var(--s-work)}
+.topbar-spacer{flex:1;min-width:4px}
+.year-nav{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.year-display{font-size:17px;font-weight:700;min-width:52px;text-align:center;letter-spacing:-0.5px}
+.icon-btn{
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);display:flex;align-items:center;
+  justify-content:center;font-size:18px;transition:background var(--transition);flex-shrink:0;
+}
+.icon-btn:hover{background:var(--surface3)}
+.icon-btn:active{transform:scale(0.93)}
+.top-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.tbtn{
+  font-size:11px;padding:5px 10px;border-radius:8px;white-space:nowrap;
+  border:1px solid var(--border2);background:var(--surface2);color:var(--text2);
+  transition:background var(--transition),color var(--transition);
+}
+.tbtn:hover{background:var(--surface3);color:var(--text)}
+.tbtn-purple{border-color:rgba(168,85,247,0.35);background:rgba(168,85,247,0.1);color:#c084fc}
+.tbtn-purple:hover{background:rgba(168,85,247,0.2);color:#d8b4fe}
+.tbtn-purple.off{border-color:var(--border);background:transparent;color:var(--text3)}
+.tbtn-red{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#ef4444}
+.tbtn-red:hover{background:rgba(239,68,68,0.18)}
+
+/* STATS BAR */
+.stats-bar{
+  display:flex;gap:5px;padding:10px clamp(10px,3.5vw,28px);
+  overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--bg2);
+}
+.stats-bar::-webkit-scrollbar{display:none}
+.stat-chip{
+  display:flex;align-items:center;gap:6px;padding:6px 11px;
+  border-radius:30px;border:1px solid var(--border);background:var(--surface);
+  white-space:nowrap;cursor:pointer;flex-shrink:0;
+  transition:border-color var(--transition),background var(--transition);
+}
+.stat-chip:hover{border-color:var(--border2);background:var(--surface2)}
+.stat-chip.active-filter{border-width:1.5px}
+.stat-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.stat-name{font-size:11px;color:var(--text2)}
+.stat-count{font-size:12px;font-weight:700}
+.stat-chip.active-filter .stat-name{color:var(--text)}
+
+/* OBSERVANCE FILTER BAR */
+.obs-bar{
+  display:flex;gap:5px;align-items:center;padding:8px clamp(10px,3.5vw,28px);
+  overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);background:var(--bg);
+}
+.obs-bar::-webkit-scrollbar{display:none}
+.obs-bar-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;white-space:nowrap;margin-right:2px;flex-shrink:0}
+.obs-chip{
+  display:flex;align-items:center;gap:5px;padding:4px 9px;
+  border-radius:6px;border:1px solid var(--border);
+  font-size:11px;color:var(--text3);cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:border-color var(--transition),background var(--transition),color var(--transition);
+}
+.obs-chip:hover{border-color:var(--border2);color:var(--text2)}
+.obs-chip.active{border-color:var(--border2);background:var(--surface2);color:var(--text)}
+.obs-chip-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* LEGEND */
+.legend-bar{
+  display:flex;flex-wrap:wrap;gap:5px;padding:8px clamp(10px,3.5vw,28px);
+  border-bottom:1px solid var(--border);background:var(--bg2);
+}
+.leg-item{
+  display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);
+  padding:3px 8px;border-radius:5px;border:1px solid var(--border);
+  cursor:pointer;white-space:nowrap;transition:border-color var(--transition),background var(--transition);
+}
+.leg-item:hover,.leg-item.active{border-color:var(--border2);background:var(--surface2)}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;padding:16px clamp(6px,2.5vw,28px) 48px}
+.cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1100px){.cal-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.cal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.cal-grid{grid-template-columns:1fr;gap:8px}}
+
+/* MONTH CARD */
+.month-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);overflow:hidden;transition:border-color var(--transition);
+}
+.month-card:hover{border-color:var(--border2)}
+.month-header{
+  padding:10px 12px 7px;display:flex;align-items:flex-start;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+}
+.month-name{font-size:13px;font-weight:700;letter-spacing:0.1px;color:var(--text)}
+.month-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.month-badge{font-size:9px;padding:2px 5px;border-radius:4px;font-weight:600}
+.month-count{font-size:10px;color:var(--text3);flex-shrink:0;margin-top:1px}
+.mini-bar{display:flex;gap:2px;margin-top:5px}
+.mini-seg{height:3px;border-radius:2px;min-width:3px}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 7px 3px;gap:2px}
+.dow-label{font-size:9px;font-weight:700;text-align:center;color:var(--text3);text-transform:uppercase;letter-spacing:0.4px}
+.dow-label.weekend{color:#2e2f3e}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 7px 9px}
+
+/* DAY CELL */
+.day-cell{
+  aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;font-size:11px;font-weight:500;cursor:pointer;position:relative;
+  transition:transform var(--transition),opacity var(--transition);
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  border:1.5px solid transparent;line-height:1;
+}
+.day-cell:hover:not(.empty){transform:scale(1.13);z-index:5}
+.day-cell:active:not(.empty){transform:scale(0.93)}
+.day-cell.empty{cursor:default;pointer-events:none}
+.day-cell.today{border-color:rgba(255,255,255,0.45)!important;font-weight:800}
+.day-cell.faded{opacity:0.18}
+.day-cell.none{color:var(--text3)}
+.day-cell.weekend-none{color:#252636}
+.day-cell.work{background:var(--s-work-bg);color:var(--s-work);border-color:rgba(59,130,246,0.28)}
+.day-cell.off{background:var(--s-off-bg);color:var(--s-off);border-color:rgba(34,197,94,0.28)}
+.day-cell.overtime{background:var(--s-overtime-bg);color:var(--s-overtime);border-color:rgba(245,158,11,0.28)}
+.day-cell.sick{background:var(--s-sick-bg);color:var(--s-sick);border-color:rgba(239,68,68,0.28)}
+.day-cell.holiday{background:var(--s-holiday-bg);color:var(--s-holiday);border-color:rgba(168,85,247,0.35)}
+.day-cell.training{background:var(--s-training-bg);color:var(--s-training);border-color:rgba(249,115,22,0.28)}
+.day-cell.standby{background:var(--s-standby-bg);color:var(--s-standby);border-color:rgba(6,182,212,0.28)}
+
+/* observance dots row at bottom of cell */
+.obs-dots{display:flex;gap:2px;position:absolute;bottom:2px;left:50%;transform:translateX(-50%)}
+.obs-dot-mini{width:3px;height:3px;border-radius:50%;flex-shrink:0}
+
+/* SA public holiday glow on unassigned days */
+.day-cell.ph-unassigned{background:rgba(168,85,247,0.09);border-color:rgba(168,85,247,0.22)}
+.day-cell.ph-unassigned.none{color:#9f7aea}
+.day-cell.ph-unassigned.weekend-none{color:#7c5cb8}
+
+.note-dot{position:absolute;top:2px;right:2px;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0.8}
+
+/* CONTEXT MENU */
+.ctx-menu{
+  position:fixed;z-index:500;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:12px;padding:6px;min-width:195px;
+  box-shadow:0 12px 44px rgba(0,0,0,0.6);animation:fadeIn 0.1s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)}}
+.ctx-head{padding:5px 10px 3px}
+.ctx-date{font-size:11px;font-weight:700;color:var(--text);margin-bottom:1px}
+.ctx-obs-list{display:flex;flex-direction:column;gap:1px;margin-bottom:3px}
+.ctx-obs-pill{display:flex;align-items:center;gap:5px;font-size:10px;padding:2px 0}
+.ctx-obs-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.ctx-obs-name{color:var(--text2)}
+.ctx-divider{height:1px;background:var(--border);margin:4px 0}
+.ctx-section{padding:3px 8px 2px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px}
+.ctx-item{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;
+  cursor:pointer;font-size:13px;color:var(--text);transition:background var(--transition);
+}
+.ctx-item:hover{background:var(--surface3)}
+.ctx-check{font-size:11px;margin-left:auto;color:var(--text2)}
+.ctx-color{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* MODAL */
+.overlay{
+  position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0.65);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+  animation:overlayIn 0.15s ease;
+}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--surface2);border:1px solid var(--border2);border-radius:20px;
+  padding:22px;width:100%;max-width:450px;animation:modalIn 0.18s ease;max-height:90vh;overflow-y:auto;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(0.96)}to{opacity:1;transform:none}}
+.modal-head{margin-bottom:14px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:3px}
+.modal-date{font-size:12px;color:var(--text2)}
+.modal-obs-block{margin-bottom:14px;display:flex;flex-direction:column;gap:5px}
+.modal-obs-row{
+  display:flex;align-items:center;gap:9px;padding:7px 11px;
+  border-radius:8px;border:1px solid transparent;
+}
+.modal-obs-icon{font-size:14px;flex-shrink:0}
+.modal-obs-info{flex:1;min-width:0}
+.modal-obs-name{font-size:13px;font-weight:600}
+.modal-obs-cat{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;margin-top:1px;opacity:0.7}
+.modal-section{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:9px}
+.shift-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px}
+.shift-opt{
+  display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:9px;
+  border:1.5px solid var(--border);background:transparent;color:var(--text);
+  cursor:pointer;font-size:12px;font-weight:500;text-align:left;
+  transition:background var(--transition),border-color var(--transition);
+}
+.shift-opt:hover{background:var(--surface3);border-color:var(--border2)}
+.shift-opt.selected{border-width:2px}
+.shift-opt-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.modal-note{
+  width:100%;background:var(--surface3);border:1px solid var(--border2);border-radius:9px;
+  color:var(--text);font-size:13px;padding:9px 11px;resize:vertical;min-height:65px;
+  margin-bottom:16px;outline:none;transition:border-color var(--transition);
+}
+.modal-note:focus{border-color:var(--s-work)}
+.modal-note::placeholder{color:var(--text3)}
+.modal-actions{display:flex;gap:7px;justify-content:flex-end}
+.mbtn{
+  padding:8px 16px;border-radius:9px;font-size:13px;font-weight:600;
+  border:1.5px solid var(--border2);background:var(--surface3);color:var(--text2);
+  transition:background var(--transition),color var(--transition);
+}
+.mbtn:hover{background:var(--surface2);color:var(--text)}
+.mbtn-danger{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#ef4444}
+.mbtn-danger:hover{background:rgba(239,68,68,0.2)}
+.mbtn-save{background:var(--s-work);border-color:var(--s-work);color:#fff}
+.mbtn-save:hover{background:#2563eb}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:var(--surface2);border:1px solid var(--border2);border-radius:30px;
+  padding:9px 20px;font-size:13px;box-shadow:0 6px 28px rgba(0,0,0,0.5);
+  z-index:800;pointer-events:none;white-space:nowrap;color:var(--text);
+  animation:toastIn 0.2s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* PRINT */
+@media print{
+  .topbar,.stats-bar,.obs-bar,.legend-bar{display:none}
+  body{background:#fff;color:#000}
+  .month-card{border:1px solid #ddd;break-inside:avoid}
+  .cal-grid{grid-template-columns:repeat(3,1fr)}
+  .day-cell.none,.day-cell.weekend-none{color:#bbb}
+}
+@media(max-width:380px){
+  .day-cell{font-size:10px}
+  .month-name{font-size:12px}
+  .top-actions .tbtn:not(.tbtn-red){display:none}
+}
+</style>
 </head>
-
 <body>
-    <div id="app">
-        <header class="topbar">
-            <div class="topbar-logo">Shift<span>Cal</span></div>
-            <div class="year-nav">
-                <button class="icon-btn" id="prevY" aria-label="Previous year">&#8249;</button>
-                <div class="year-display" id="yearLabel">2026</div>
-                <button class="icon-btn" id="nextY" aria-label="Next year">&#8250;</button>
-            </div>
-            <div class="topbar-spacer"></div>
-            <div class="top-actions">
-                <button class="export-btn" id="exportBtn">&#8595; Export</button>
-                <button class="clear-btn" id="clearYearBtn">Clear year</button>
-            </div>
-        </header>
-
-        <div class="stats-bar" id="statsBar"></div>
-        <div class="legend-bar" id="legendBar"></div>
-
-        <main class="main">
-            <div class="cal-grid" id="calGrid"></div>
-        </main>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-logo">Shift<span>Track</span></div>
+    <div class="year-nav">
+      <button class="icon-btn" id="prevY" aria-label="Previous year">&#8249;</button>
+      <div class="year-display" id="yearLabel">2026</div>
+      <button class="icon-btn" id="nextY" aria-label="Next year">&#8250;</button>
     </div>
-
-    <!-- Context menu -->
-    <div class="ctx-menu" id="ctxMenu" style="display:none"></div>
-
-    <!-- Modal -->
-    <div class="overlay" id="modalOverlay" style="display:none">
-        <div class="modal" id="modalBox">
-            <div class="modal-head">
-                <div class="modal-title" id="modalTitle"></div>
-                <div class="modal-date" id="modalDate"></div>
-            </div>
-            <div class="modal-section">Shift type</div>
-            <div class="shift-grid" id="shiftGrid"></div>
-            <div class="modal-section">Note</div>
-            <textarea class="modal-note" id="modalNote" placeholder="Add a note…" rows="3"></textarea>
-            <div class="modal-actions">
-                <button class="mbtn mbtn-danger" id="modalClear">Clear</button>
-                <button class="mbtn" id="modalCancel">Cancel</button>
-                <button class="mbtn mbtn-save" id="modalSave">Save</button>
-            </div>
-        </div>
+    <div class="topbar-spacer"></div>
+    <div class="top-actions">
+      <button class="tbtn tbtn-purple" id="phToggleBtn">🇿🇦 PH ON</button>
+      <button class="tbtn tbtn-purple" id="obsToggleBtn">✨ Events ON</button>
+      <button class="tbtn" id="exportBtn">&#8595; CSV</button>
+      <button class="tbtn tbtn-red" id="clearYearBtn">Clear year</button>
     </div>
+  </header>
 
-    <script>
-        // ─── DATA ───────────────────────────────────────────────────────────────────
-        const SHIFTS = {
-            work: { label: 'Work', color: '#3b82f6' },
-            off: { label: 'Day off', color: '#22c55e' },
-            overtime: { label: 'Overtime', color: '#f59e0b' },
-            sick: { label: 'Sick leave', color: '#ef4444' },
-            holiday: { label: 'Public holiday', color: '#a855f7' },
-            training: { label: 'Training', color: '#f97316' },
-            standby: { label: 'Standby', color: '#06b6d4' },
-        };
-        const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        const DAYS_SHORT = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  <div class="stats-bar" id="statsBar"></div>
+  <div class="obs-bar" id="obsBar"></div>
+  <div class="legend-bar" id="legendBar"></div>
 
-        const TODAY = new Date();
-        const TODAY_KEY = `${TODAY.getFullYear()}-${String(TODAY.getMonth() + 1).padStart(2, '0')}-${String(TODAY.getDate()).padStart(2, '0')}`;
+  <main class="main">
+    <div class="cal-grid" id="calGrid"></div>
+  </main>
+</div>
 
-        let db = {};     // { "2026-01-15": { type:"work", note:"" } }
-        let year = 2026;
-        let filter = 'all';
-        let modalKey = null;
-        let modalSelected = null;
+<div class="ctx-menu" id="ctxMenu" style="display:none"></div>
 
-        const STORE_KEY = 'shiftcal-v2';
+<div class="overlay" id="modalOverlay" style="display:none">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Set shift</div>
+      <div class="modal-date" id="modalDate"></div>
+    </div>
+    <div id="modalObsBlock" class="modal-obs-block" style="display:none"></div>
+    <div class="modal-section">Shift type</div>
+    <div class="shift-grid" id="shiftGrid"></div>
+    <div class="modal-section">Note</div>
+    <textarea class="modal-note" id="modalNote" placeholder="Add a note…" rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="mbtn mbtn-danger" id="modalClear">Clear</button>
+      <button class="mbtn" id="modalCancel">Cancel</button>
+      <button class="mbtn mbtn-save" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
 
-        function load() {
-            try { db = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { db = {}; }
-        }
-        function save() {
-            try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { }
-        }
-        function setShift(key, type, note) {
-            if ((type === null || type === 'none') && !note) { delete db[key]; }
-            else { db[key] = { type: type || 'none', note: note || '' }; }
-            save();
-            renderAll();
-        }
-        function getShift(key) { return db[key] || { type: null, note: '' }; }
+<script>
+// ── SHIFTS ────────────────────────────────────────────────────────────────────
+const SHIFTS={
+  work:{label:'Work',color:'#3b82f6'},
+  off:{label:'Day off',color:'#22c55e'},
+  overtime:{label:'Overtime',color:'#f59e0b'},
+  sick:{label:'Sick leave',color:'#ef4444'},
+  holiday:{label:'Public holiday',color:'#a855f7'},
+  training:{label:'Training',color:'#f97316'},
+  standby:{label:'Standby',color:'#06b6d4'},
+};
 
-        // ─── HELPERS ────────────────────────────────────────────────────────────────
-        function pad(n) { return String(n).padStart(2, '0'); }
-        function makeKey(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
-        function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
-        function firstDow(y, m) { let d = new Date(y, m, 1).getDay(); return d === 0 ? 6 : d - 1; }
+// ── OBSERVANCE CATEGORIES ─────────────────────────────────────────────────────
+const OBS_CATS={
+  ph:     {label:'SA Public Holiday',emoji:'🇿🇦',color:'#a855f7'},
+  family: {label:'Family',           emoji:'👨‍👩‍👧‍👦',color:'#f472b6'},
+  hindu:  {label:'Hindu',            emoji:'🪔', color:'#f97316'},
+  islamic:{label:'Islamic',          emoji:'☪️', color:'#10b981'},
+  christian:{label:'Christian',      emoji:'✝️', color:'#60a5fa'},
+  jewish: {label:'Jewish',           emoji:'✡️', color:'#fbbf24'},
+  sikh:   {label:'Sikh',             emoji:'☬',  color:'#fb923c'},
+  general:{label:'General',          emoji:'🌍', color:'#94a3b8'},
+  sa:     {label:'SA Special',       emoji:'🏆', color:'#34d399'},
+  awareness:{label:'Awareness',      emoji:'💚', color:'#4ade80'},
+};
 
-        function getYearStats() {
-            const s = {};
-            Object.keys(SHIFTS).forEach(k => s[k] = 0);
-            Object.entries(db).forEach(([key, val]) => {
-                if (key.startsWith(String(year) + '-') && val.type && SHIFTS[val.type]) {
-                    s[val.type]++;
-                }
-            });
-            return s;
-        }
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_SHORT=['Mo','Tu','We','Th','Fr','Sa','Su'];
 
-        function fmtDate(key) {
-            const [y, m, d] = key.split('-');
-            return `${MONTHS[parseInt(m) - 1]} ${parseInt(d)}, ${y}`;
-        }
+// ── EASTER ───────────────────────────────────────────────────────────────────
+function getEaster(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+  const l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const mo=Math.floor((h+l-7*m+114)/31)-1;
+  const dy=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo,dy);
+}
 
-        // ─── RENDER ─────────────────────────────────────────────────────────────────
-        function renderAll() {
-            document.getElementById('yearLabel').textContent = year;
-            renderStats();
-            renderLegend();
-            renderCalendar();
-        }
+function p2(n){return String(n).padStart(2,'0')}
+function df(d){return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}
+function addD(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
+function nthWD(y,mo,wd,n){
+  const d=new Date(y,mo,1);let c=0;
+  while(true){if(d.getDay()===wd){c++;if(c===n)return new Date(d);}d.setDate(d.getDate()+1);}
+}
 
-        function renderStats() {
-            const stats = getYearStats();
-            const bar = document.getElementById('statsBar');
-            const total = Object.values(stats).reduce((a, b) => a + b, 0);
-            let html = `<div class="stat-chip ${filter === 'all' ? 'active-filter' : ''}" data-f="all" style="${filter === 'all' ? 'border-color:rgba(255,255,255,0.25)' : ''}">
-    <div class="stat-dot" style="background:rgba(255,255,255,0.4)"></div>
-    <span class="stat-name">All shifts</span>
-    <span class="stat-count">${total}</span>
+// ── ALL OBSERVANCES ───────────────────────────────────────────────────────────
+// Islamic dates (approximate Gregorian, moon-based so ±1 day possible)
+const ISLAMIC={
+  2024:{ramadan:[3,11],eid_fitr:[4,10],eid_adha:[6,17],new_year:[7,7],mawlid:[9,15]},
+  2025:{ramadan:[3,1], eid_fitr:[3,30],eid_adha:[6,6], new_year:[6,26],mawlid:[9,4]},
+  2026:{ramadan:[2,17],eid_fitr:[3,20],eid_adha:[5,27],new_year:[6,16],mawlid:[8,25]},
+  2027:{ramadan:[2,6], eid_fitr:[3,9], eid_adha:[5,16],new_year:[6,6], mawlid:[8,13]},
+  2028:{ramadan:[1,26],eid_fitr:[2,26],eid_adha:[5,5], new_year:[5,25],mawlid:[8,2]},
+  2029:{ramadan:[1,14],eid_fitr:[2,13],eid_adha:[4,24],new_year:[5,14],mawlid:[7,22]},
+  2030:{ramadan:[1,4], eid_fitr:[2,3], eid_adha:[4,13],new_year:[5,3], mawlid:[7,11]},
+};
+const HINDU={
+  2024:{diwali:[11,1], holi:[3,25],navratri:[10,3], dussehra:[10,12],ganesh:[9,7], raksha:[8,19],janm:[8,26]},
+  2025:{diwali:[10,20],holi:[3,14],navratri:[10,2], dussehra:[10,2], ganesh:[8,27],raksha:[8,9], janm:[8,16]},
+  2026:{diwali:[10,29],holi:[3,22],navratri:[10,1], dussehra:[10,10],ganesh:[8,23],raksha:[8,9], janm:[8,16]},
+  2027:{diwali:[11,17],holi:[3,11],navratri:[10,21],dussehra:[10,30],ganesh:[9,11],raksha:[8,28],janm:[9,4]},
+  2028:{diwali:[11,5], holi:[2,28],navratri:[10,9], dussehra:[10,18],ganesh:[8,30],raksha:[8,17],janm:[8,23]},
+  2029:{diwali:[10,25],holi:[3,19],navratri:[9,28], dussehra:[10,7], ganesh:[8,19],raksha:[8,6], janm:[8,12]},
+  2030:{diwali:[11,13],holi:[3,9], navratri:[10,17],dussehra:[10,26],ganesh:[9,7], raksha:[8,25],janm:[9,1]},
+};
+const JEWISH={
+  2024:{rosh:[10,2], yom:[10,11],passover:[4,22],hanukkah:[12,25]},
+  2025:{rosh:[9,22], yom:[10,1], passover:[4,12],hanukkah:[12,14]},
+  2026:{rosh:[9,11], yom:[9,20], passover:[3,31],hanukkah:[12,4]},
+  2027:{rosh:[9,1],  yom:[9,10], passover:[3,20],hanukkah:[11,24]},
+  2028:{rosh:[9,20], yom:[9,29], passover:[4,8], hanukkah:[12,12]},
+  2029:{rosh:[9,9],  yom:[9,18], passover:[3,28],hanukkah:[12,1]},
+  2030:{rosh:[9,27], yom:[10,6], passover:[4,16],hanukkah:[12,20]},
+};
+
+function buildObservances(year){
+  const obs={};
+  function add(dateObj,name,cat){
+    const k=df(dateObj);
+    if(!obs[k])obs[k]=[];
+    // avoid duplicate names
+    if(!obs[k].find(x=>x.name===name)) obs[k].push({name,cat});
+  }
+
+  // ── SA PUBLIC HOLIDAYS ──
+  function phFixed(mo,dy,name){
+    const base=new Date(year,mo-1,dy);
+    add(base,name,'ph');
+    if(base.getDay()===0){add(addD(base,1),name+' (observed)','ph');}
+  }
+  const easter=getEaster(year);
+  phFixed(1,1,"New Year's Day");
+  phFixed(3,21,"Human Rights Day");
+  add(addD(easter,-2),"Good Friday",'ph');
+  add(addD(easter,1),"Family Day",'ph');
+  phFixed(4,27,"Freedom Day");
+  phFixed(5,1,"Workers' Day");
+  phFixed(6,16,"Youth Day");
+  phFixed(8,9,"National Women's Day");
+  phFixed(9,24,"Heritage Day");
+  phFixed(12,16,"Day of Reconciliation");
+  phFixed(12,25,"Christmas Day");
+  phFixed(12,26,"Day of Goodwill");
+
+  // ── FAMILY ──
+  add(nthWD(year,4,0,2),"Mother's Day",'family');
+  add(nthWD(year,5,0,3),"Father's Day",'family');
+  add(nthWD(year,5,0,1),"Children's Day",'family');
+  add(nthWD(year,9,0,2),"Grandparents' Day",'family');
+
+  // ── CHRISTIAN ──
+  add(addD(easter,-46),"Ash Wednesday",'christian');
+  add(addD(easter,-7),"Palm Sunday",'christian');
+  add(addD(easter,-3),"Maundy Thursday",'christian');
+  add(addD(easter,39),"Ascension Day",'christian');
+  add(addD(easter,49),"Pentecost Sunday",'christian');
+  add(new Date(year,11,1),"Advent Sunday",'christian');
+
+  // ── ISLAMIC ──
+  const isl=ISLAMIC[year];
+  if(isl){
+    add(new Date(year,isl.ramadan[0]-1,isl.ramadan[1]),"Ramadan begins",'islamic');
+    add(new Date(year,isl.eid_fitr[0]-1,isl.eid_fitr[1]),"Eid al-Fitr",'islamic');
+    add(new Date(year,isl.eid_adha[0]-1,isl.eid_adha[1]),"Eid al-Adha",'islamic');
+    add(new Date(year,isl.new_year[0]-1,isl.new_year[1]),"Islamic New Year",'islamic');
+    add(new Date(year,isl.mawlid[0]-1,isl.mawlid[1]),"Mawlid (Prophet's Birthday)",'islamic');
+  }
+
+  // ── HINDU ──
+  const hin=HINDU[year];
+  if(hin){
+    add(new Date(year,0,14),"Pongal / Makar Sankranti",'hindu');
+    add(new Date(year,hin.holi[0]-1,hin.holi[1]),"Holi",'hindu');
+    add(new Date(year,hin.raksha[0]-1,hin.raksha[1]),"Raksha Bandhan",'hindu');
+    add(new Date(year,hin.janm[0]-1,hin.janm[1]),"Janmashtami",'hindu');
+    add(new Date(year,hin.ganesh[0]-1,hin.ganesh[1]),"Ganesh Chaturthi",'hindu');
+    add(new Date(year,hin.navratri[0]-1,hin.navratri[1]),"Navratri begins",'hindu');
+    add(new Date(year,hin.dussehra[0]-1,hin.dussehra[1]),"Dussehra",'hindu');
+    add(new Date(year,hin.diwali[0]-1,hin.diwali[1]),"Diwali 🪔",'hindu');
+  }
+
+  // ── SIKH ──
+  add(new Date(year,3,14),"Vaisakhi (Baisakhi)",'sikh');
+  add(new Date(year,10,5),"Guru Nanak Jayanti",'sikh');
+
+  // ── JEWISH ──
+  const jew=JEWISH[year];
+  if(jew){
+    add(new Date(year,jew.rosh[0]-1,jew.rosh[1]),"Rosh Hashanah",'jewish');
+    add(new Date(year,jew.yom[0]-1,jew.yom[1]),"Yom Kippur",'jewish');
+    add(new Date(year,jew.passover[0]-1,jew.passover[1]),"Passover begins",'jewish');
+    add(new Date(year,jew.hanukkah[0]-1,jew.hanukkah[1]),"Hanukkah begins",'jewish');
+  }
+
+  // ── SA SPECIAL ──
+  add(new Date(year,6,18),"Mandela Day (67 min)",'sa');
+  add(new Date(year,3,6),"Founders' Day (SA)",'sa');
+
+  // ── GENERAL / INTERNATIONAL ──
+  add(new Date(year,1,14),"Valentine's Day",'general');
+  add(new Date(year,2,8),"International Women's Day",'general');
+  add(new Date(year,3,1),"April Fools' Day",'general');
+  add(new Date(year,3,22),"Earth Day",'general');
+  add(new Date(year,9,31),"Halloween",'general');
+  add(new Date(year,10,11),"Remembrance Day",'general');
+  add(new Date(year,11,24),"Christmas Eve",'general');
+  add(new Date(year,11,31),"New Year's Eve",'general');
+
+  // ── AWARENESS ──
+  add(new Date(year,1,4),"World Cancer Day",'awareness');
+  add(new Date(year,9,10),"World Mental Health Day",'awareness');
+  add(new Date(year,9,16),"World Food Day",'awareness');
+  add(new Date(year,11,1),"World AIDS Day",'awareness');
+  add(new Date(year,2,22),"World Water Day",'awareness');
+  add(new Date(year,5,5),"World Environment Day",'awareness');
+
+  return obs;
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+const TODAY=new Date();
+const TODAY_KEY=df(TODAY);
+let db={};
+let year=Math.max(TODAY.getFullYear(),2026);
+let shiftFilter='all';
+let showPH=true;
+let showObs=true;
+let activeCats=new Set(Object.keys(OBS_CATS));// all on by default
+let modalKey=null,modalSelected=null;
+const STORE_KEY='shifttrack-v2';
+
+function load(){try{db=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');}catch(e){db={};}}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(db));}catch(e){}}
+function setShift(key,type,note){
+  if((!type||type==='none')&&!note)delete db[key];
+  else db[key]={type:type||'none',note:note||''};
+  save();renderAll();
+}
+function getShift(key){return db[key]||{type:null,note:''};}
+
+function pad(n){return String(n).padStart(2,'0')}
+function makeKey(y,m,d){return`${y}-${pad(m+1)}-${pad(d)}`}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+function firstDow(y,m){const d=new Date(y,m,1).getDay();return d===0?6:d-1}
+function fmtDate(key){const[y,m,d]=key.split('-');return`${MONTHS[parseInt(m)-1]} ${parseInt(d)}, ${y}`;}
+
+// Cache per year
+const obsCache={};
+function getObs(year){if(!obsCache[year])obsCache[year]=buildObservances(year);return obsCache[year];}
+function getDayObs(key){
+  const obs=getObs(parseInt(key.split('-')[0]));
+  return(obs[key]||[]).filter(o=>activeCats.has(o.cat));
+}
+function isPH(key){
+  const obs=getObs(parseInt(key.split('-')[0]));
+  return (obs[key]||[]).some(o=>o.cat==='ph');
+}
+function getPHName(key){
+  const obs=getObs(parseInt(key.split('-')[0]));
+  const ph=(obs[key]||[]).find(o=>o.cat==='ph');
+  return ph?ph.name:null;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderAll(){
+  document.getElementById('yearLabel').textContent=year;
+  const phBtn=document.getElementById('phToggleBtn');
+  phBtn.textContent=showPH?'🇿🇦 PH ON':'🇿🇦 PH OFF';
+  phBtn.className='tbtn tbtn-purple'+(showPH?'':' off');
+  const obsBtn=document.getElementById('obsToggleBtn');
+  obsBtn.textContent=showObs?'✨ Events ON':'✨ Events OFF';
+  obsBtn.className='tbtn tbtn-purple'+(showObs?'':' off');
+  renderStats();renderObsBar();renderLegend();renderCalendar();
+}
+
+function renderStats(){
+  const s={};Object.keys(SHIFTS).forEach(k=>s[k]=0);
+  Object.entries(db).forEach(([key,val])=>{
+    if(key.startsWith(String(year)+'-')&&val.type&&SHIFTS[val.type])s[val.type]++;
+  });
+  const total=Object.values(s).reduce((a,b)=>a+b,0);
+  const bar=document.getElementById('statsBar');
+  let html=`<div class="stat-chip ${shiftFilter==='all'?'active-filter':''}" data-f="all"
+    style="${shiftFilter==='all'?'border-color:rgba(255,255,255,0.25)':''}">
+    <div class="stat-dot" style="background:rgba(255,255,255,0.3)"></div>
+    <span class="stat-name">All</span><span class="stat-count">${total}</span>
   </div>`;
-            Object.entries(SHIFTS).forEach(([k, v]) => {
-                const isActive = filter === k;
-                html += `<div class="stat-chip ${isActive ? 'active-filter' : ''}" data-f="${k}"
-      style="${isActive ? `border-color:${v.color};color:${v.color}` : ''}">
+  Object.entries(SHIFTS).forEach(([k,v])=>{
+    const isA=shiftFilter===k;
+    html+=`<div class="stat-chip ${isA?'active-filter':''}" data-f="${k}" style="${isA?`border-color:${v.color}`:''}">
       <div class="stat-dot" style="background:${v.color}"></div>
       <span class="stat-name">${v.label}</span>
-      <span class="stat-count" style="color:${v.color}">${stats[k]}</span>
+      <span class="stat-count" style="color:${v.color}">${s[k]}</span>
     </div>`;
-            });
-            bar.innerHTML = html;
-            bar.querySelectorAll('.stat-chip').forEach(el => {
-                el.addEventListener('click', () => { filter = el.dataset.f; renderAll(); });
-            });
-        }
+  });
+  bar.innerHTML=html;
+  bar.querySelectorAll('.stat-chip[data-f]').forEach(el=>{
+    el.addEventListener('click',()=>{shiftFilter=el.dataset.f;renderAll();});
+  });
+}
 
-        function renderLegend() {
-            const bar = document.getElementById('legendBar');
-            let html = Object.entries(SHIFTS).map(([k, v]) => `
-    <div class="leg-item ${filter === k ? 'active' : ''}" data-f="${k}">
-      <div class="leg-dot" style="background:${v.color}"></div>
-      <span>${v.label}</span>
+function renderObsBar(){
+  const bar=document.getElementById('obsBar');
+  let html=`<div class="obs-bar-label">Events:</div>`;
+  Object.entries(OBS_CATS).forEach(([k,v])=>{
+    const isOn=activeCats.has(k);
+    html+=`<div class="obs-chip ${isOn&&showObs?'active':''}" data-cat="${k}"
+      style="${isOn&&showObs?`border-color:${v.color}40;background:${v.color}12`:''}">
+      <div class="obs-chip-dot" style="background:${v.color};opacity:${isOn&&showObs?1:0.3}"></div>
+      <span>${v.emoji} ${v.label}</span>
+    </div>`;
+  });
+  bar.innerHTML=html;
+  bar.querySelectorAll('.obs-chip').forEach(el=>{
+    el.addEventListener('click',()=>{
+      if(!showObs){showObs=true;}
+      const k=el.dataset.cat;
+      if(activeCats.has(k))activeCats.delete(k);else activeCats.add(k);
+      renderAll();
+    });
+  });
+}
+
+function renderLegend(){
+  const bar=document.getElementById('legendBar');
+  let html=Object.entries(SHIFTS).map(([k,v])=>`
+    <div class="leg-item ${shiftFilter===k?'active':''}" data-f="${k}">
+      <div class="leg-dot" style="background:${v.color}"></div><span>${v.label}</span>
     </div>`).join('');
-            bar.innerHTML = html;
-            bar.querySelectorAll('.leg-item').forEach(el => {
-                el.addEventListener('click', () => { filter = filter === el.dataset.f ? 'all' : el.dataset.f; renderAll(); });
-            });
-        }
+  bar.innerHTML=html;
+  bar.querySelectorAll('.leg-item').forEach(el=>{
+    el.addEventListener('click',()=>{shiftFilter=shiftFilter===el.dataset.f?'all':el.dataset.f;renderAll();});
+  });
+}
 
-        function renderCalendar() {
-            const grid = document.getElementById('calGrid');
-            grid.innerHTML = MONTHS.map((_, m) => buildMonth(year, m)).join('');
+function renderCalendar(){
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML=MONTHS.map((_,m)=>buildMonth(year,m)).join('');
+  grid.querySelectorAll('.day-cell:not(.empty)').forEach(cell=>{
+    cell.addEventListener('click',e=>{closeCtx();openModal(cell.dataset.k);});
+    cell.addEventListener('contextmenu',e=>{e.preventDefault();closeCtx();showCtx(e.clientX,e.clientY,cell.dataset.k);});
+    let timer;
+    cell.addEventListener('touchstart',e=>{
+      timer=setTimeout(()=>{const t=e.touches[0];closeCtx();showCtx(t.clientX,t.clientY,cell.dataset.k);},480);
+    },{passive:true});
+    cell.addEventListener('touchend',()=>clearTimeout(timer));
+    cell.addEventListener('touchmove',()=>clearTimeout(timer),{passive:true});
+  });
+}
 
-            grid.querySelectorAll('.day-cell:not(.empty)').forEach(cell => {
-                cell.addEventListener('click', e => {
-                    closeCtx();
-                    openModal(cell.dataset.k);
-                });
-                cell.addEventListener('contextmenu', e => {
-                    e.preventDefault();
-                    closeCtx();
-                    showCtx(e.clientX, e.clientY, cell.dataset.k);
-                });
-                // Long press for mobile
-                let timer;
-                cell.addEventListener('touchstart', e => {
-                    timer = setTimeout(() => {
-                        const t = e.touches[0];
-                        closeCtx();
-                        showCtx(t.clientX, t.clientY, cell.dataset.k);
-                    }, 500);
-                }, { passive: true });
-                cell.addEventListener('touchend', () => clearTimeout(timer));
-                cell.addEventListener('touchmove', () => clearTimeout(timer), { passive: true });
-            });
-        }
+function buildMonth(y,m){
+  const days=daysInMonth(y,m),start=firstDow(y,m);
+  const mstats={};let mTotal=0;
+  for(let d=1;d<=days;d++){
+    const sh=getShift(makeKey(y,m,d));
+    if(sh.type&&SHIFTS[sh.type]){mstats[sh.type]=(mstats[sh.type]||0)+1;mTotal++;}
+  }
 
-        function buildMonth(y, m) {
-            const days = daysInMonth(y, m);
-            const start = firstDow(y, m);
-            const stats = {};
-            // count assigned in this month for header
-            for (let d = 1; d <= days; d++) {
-                const sh = getShift(makeKey(y, m, d));
-                if (sh.type && SHIFTS[sh.type]) stats[sh.type] = (stats[sh.type] || 0) + 1;
-            }
-            const monthTotal = Object.values(stats).reduce((a, b) => a + b, 0);
+  // Count observances in this month
+  const allObs=getObs(y);
+  const obsInMonth=Object.keys(allObs).filter(k=>k.startsWith(`${y}-${pad(m+1)}-`)).length;
 
-            // Minibar for month header
-            const miniBar = monthTotal > 0 ? `<div style="display:flex;gap:2px;margin-top:6px">
-    ${Object.entries(stats).map(([k, n]) => `<div title="${SHIFTS[k].label}: ${n}" style="height:3px;border-radius:2px;flex:${n};background:${SHIFTS[k].color};min-width:4px"></div>`).join('')}
-  </div>` : '';
+  const miniBar=mTotal>0
+    ?`<div class="mini-bar">${Object.entries(mstats).map(([k,n])=>`<div class="mini-seg" title="${SHIFTS[k].label}: ${n}" style="flex:${n};background:${SHIFTS[k].color}"></div>`).join('')}</div>`:'';
 
-            let cells = '';
-            for (let i = 0; i < start; i++) cells += `<div class="day-cell empty"></div>`;
+  // badges
+  const phCount=Object.keys(allObs).filter(k=>k.startsWith(`${y}-${pad(m+1)}-`)&&allObs[k].some(o=>o.cat==='ph')).length;
+  let badges='';
+  if(showPH&&phCount)badges+=`<span class="month-badge" style="background:rgba(168,85,247,0.15);color:#c084fc">${phCount} PH</span>`;
+  if(showObs&&obsInMonth-phCount>0)badges+=`<span class="month-badge" style="background:rgba(148,163,184,0.12);color:#94a3b8">${obsInMonth-phCount} events</span>`;
 
-            for (let d = 1; d <= days; d++) {
-                const key = makeKey(y, m, d);
-                const sh = getShift(key);
-                const t = sh.type;
-                const dow = (start + d - 1) % 7; // 0=Mo 6=Su
-                const isWknd = dow >= 5;
-                const isToday = key === TODAY_KEY;
+  let cells='';
+  for(let i=0;i<start;i++)cells+=`<div class="day-cell empty"></div>`;
 
-                let cls = 'day-cell';
-                if (t && SHIFTS[t]) {
-                    cls += ' ' + t;
-                    if (filter !== 'all' && filter !== t) cls += ' faded';
-                } else {
-                    cls += isWknd ? ' weekend-none' : ' none';
-                    if (filter !== 'all') cls += ' faded';
-                }
-                if (isToday) cls += ' today';
+  for(let d=1;d<=days;d++){
+    const key=makeKey(y,m,d);
+    const sh=getShift(key);
+    const t=sh.type;
+    const dow=(start+d-1)%7;
+    const isWknd=dow>=5;
+    const isToday=key===TODAY_KEY;
+    const phName=showPH?getPHName(key):null;
+    const dayObs=showObs?getDayObs(key).filter(o=>o.cat!=='ph'):[];
 
-                cells += `<div class="${cls}" data-k="${key}" title="${sh.note || fmtDate(key)}">${d}${sh.note ? '<div class="note-dot"></div>' : ''}</div>`;
-            }
+    let cls='day-cell';
+    let titleStr=sh.note||fmtDate(key);
 
-            return `<div class="month-card">
+    if(t&&SHIFTS[t]){
+      cls+=' '+t;
+      if(shiftFilter!=='all'&&shiftFilter!==t)cls+=' faded';
+    } else {
+      cls+=isWknd?' weekend-none':' none';
+      if(phName&&showPH)cls+=' ph-unassigned';
+      if(shiftFilter!=='all')cls+=' faded';
+    }
+    if(isToday)cls+=' today';
+
+    // Build tooltip
+    const allDayObs=[...(showPH&&phName?[phName]:[]),...dayObs.map(o=>o.name)];
+    if(allDayObs.length)titleStr=allDayObs.join(' · ')+(sh.note?' — '+sh.note:'');
+
+    // observance dots (non-PH)
+    let obsDots='';
+    const visObs=dayObs.filter(o=>activeCats.has(o.cat));
+    if(visObs.length>0){
+      obsDots=`<div class="obs-dots">${visObs.slice(0,4).map(o=>`<div class="obs-dot-mini" style="background:${OBS_CATS[o.cat]?.color||'#888'}" title="${o.name}"></div>`).join('')}</div>`;
+    }
+
+    // PH dot on top of existing shift
+    let phDot='';
+    if(phName&&t&&SHIFTS[t]){
+      phDot=`<div style="position:absolute;top:2px;left:3px;width:5px;height:5px;border-radius:50%;background:#a855f7;opacity:0.9" title="${phName}"></div>`;
+    }
+
+    cells+=`<div class="${cls}" data-k="${key}" title="${titleStr}">${phDot}${d}${sh.note?'<div class="note-dot"></div>':''}${obsDots}</div>`;
+  }
+
+  return`<div class="month-card">
     <div class="month-header">
       <div>
         <div class="month-name">${MONTHS[m]}</div>
+        <div class="month-badges">${badges}</div>
         ${miniBar}
       </div>
-      <div class="month-count">${monthTotal > 0 ? monthTotal + ' logged' : ''}</div>
+      <div class="month-count">${mTotal>0?mTotal+' logged':''}</div>
     </div>
-    <div class="dow-row">
-      ${DAYS_SHORT.map((d, i) => `<div class="dow-label ${i >= 5 ? 'weekend' : ''}">${d}</div>`).join('')}
-    </div>
+    <div class="dow-row">${DAYS_SHORT.map((d,i)=>`<div class="dow-label ${i>=5?'weekend':''}">${d}</div>`).join('')}</div>
     <div class="days-grid">${cells}</div>
   </div>`;
-        }
+}
 
-        // ─── CONTEXT MENU ───────────────────────────────────────────────────────────
-        function showCtx(x, y, key) {
-            const menu = document.getElementById('ctxMenu');
-            const sh = getShift(key);
-            const cur = sh.type;
+// ── CONTEXT MENU ──────────────────────────────────────────────────────────────
+function showCtx(x,y,key){
+  const menu=document.getElementById('ctxMenu');
+  const sh=getShift(key);
+  const cur=sh.type;
+  const allDayObs=[...(showPH?getDayObs(key).filter(o=>o.cat==='ph'):getDayObs(key).filter(o=>o.cat==='ph'&&false)),...(showObs?getDayObs(key).filter(o=>o.cat!=='ph'):[])];
+  const fullObs=getObs(parseInt(key.split('-')[0]))[key]||[];
 
-            menu.innerHTML = `
-    <div class="ctx-section">${fmtDate(key)}</div>
-    ${Object.entries(SHIFTS).map(([k, v]) => `
+  const obsHTML=fullObs.length
+    ?`<div class="ctx-obs-list">${fullObs.map(o=>`
+      <div class="ctx-obs-pill">
+        <div class="ctx-obs-dot" style="background:${OBS_CATS[o.cat]?.color||'#888'}"></div>
+        <span class="ctx-obs-name">${OBS_CATS[o.cat]?.emoji||''} ${o.name}</span>
+      </div>`).join('')}</div>`:'';
+
+  menu.innerHTML=`
+    <div class="ctx-head">
+      <div class="ctx-date">${fmtDate(key)}</div>
+      ${obsHTML}
+    </div>
+    <div class="ctx-divider"></div>
+    <div class="ctx-section">Set shift</div>
+    ${Object.entries(SHIFTS).map(([k,v])=>`
       <div class="ctx-item" data-type="${k}">
         <div class="ctx-color" style="background:${v.color}"></div>
         <span>${v.label}</span>
-        ${cur === k ? '<span class="ctx-check">✓</span>' : ''}
+        ${cur===k?'<span class="ctx-check">✓</span>':''}
       </div>`).join('')}
     <div class="ctx-divider"></div>
-    <div class="ctx-item" data-type="__clear__">
-      <div class="ctx-color" style="background:#5e5f72"></div>
-      <span>Clear day</span>
-    </div>
-    <div class="ctx-item" data-type="__note__">
-      <div class="ctx-color" style="background:#5e5f72"></div>
-      <span>Edit note…</span>
-    </div>`;
+    <div class="ctx-item" data-type="__clear__"><div class="ctx-color" style="background:#5e5f72"></div><span>Clear day</span></div>
+    <div class="ctx-item" data-type="__note__"><div class="ctx-color" style="background:#5e5f72"></div><span>Edit note…</span></div>`;
 
-            const vw = window.innerWidth, vh = window.innerHeight;
-            const mw = 175, mh = 320;
-            menu.style.left = Math.min(x, vw - mw - 8) + 'px';
-            menu.style.top = Math.min(y, vh - mh - 8) + 'px';
-            menu.style.display = 'block';
+  const vw=window.innerWidth,vh=window.innerHeight;
+  menu.style.left=Math.min(x,vw-205-8)+'px';
+  menu.style.top=Math.min(y,vh-360-8)+'px';
+  menu.style.display='block';
 
-            menu.querySelectorAll('.ctx-item').forEach(el => {
-                el.addEventListener('click', e => {
-                    e.stopPropagation();
-                    const t = el.dataset.type;
-                    if (t === '__clear__') { setShift(key, null, ''); closeCtx(); toast('Day cleared'); }
-                    else if (t === '__note__') { closeCtx(); openModal(key); }
-                    else { setShift(key, t, getShift(key).note); closeCtx(); toast(SHIFTS[t].label + ' set'); }
-                });
-            });
-        }
+  menu.querySelectorAll('.ctx-item').forEach(el=>{
+    el.addEventListener('click',e=>{
+      e.stopPropagation();
+      const t=el.dataset.type;
+      if(t==='__clear__'){setShift(key,null,'');closeCtx();toast('Day cleared');}
+      else if(t==='__note__'){closeCtx();openModal(key);}
+      else{setShift(key,t,getShift(key).note);closeCtx();toast(SHIFTS[t].label+' set');}
+    });
+  });
+}
 
-        function closeCtx() {
-            document.getElementById('ctxMenu').style.display = 'none';
-        }
+function closeCtx(){document.getElementById('ctxMenu').style.display='none';}
+document.addEventListener('click',closeCtx);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();closeModal();}});
 
-        document.addEventListener('click', closeCtx);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCtx(); closeModal(); } });
+// ── MODAL ────────────────────────────────────────────────────────────────────
+function openModal(key){
+  const sh=getShift(key);
+  modalKey=key;modalSelected=sh.type||null;
+  document.getElementById('modalDate').textContent=fmtDate(key);
+  document.getElementById('modalNote').value=sh.note||'';
 
-        // ─── MODAL ──────────────────────────────────────────────────────────────────
-        function openModal(key) {
-            const sh = getShift(key);
-            modalKey = key;
-            modalSelected = sh.type || null;
+  // Observances block
+  const allObs=(getObs(parseInt(key.split('-')[0]))[key]||[]);
+  const obsBlock=document.getElementById('modalObsBlock');
+  if(allObs.length){
+    obsBlock.style.display='flex';
+    obsBlock.innerHTML=allObs.map(o=>{
+      const cat=OBS_CATS[o.cat]||{emoji:'',color:'#888',label:''};
+      return`<div class="modal-obs-row" style="background:${cat.color}12;border-color:${cat.color}25">
+        <div class="modal-obs-icon">${cat.emoji}</div>
+        <div class="modal-obs-info">
+          <div class="modal-obs-name" style="color:${cat.color}">${o.name}</div>
+          <div class="modal-obs-cat" style="color:${cat.color}">${cat.label}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } else {obsBlock.style.display='none';}
 
-            document.getElementById('modalTitle').textContent = 'Set shift';
-            document.getElementById('modalDate').textContent = fmtDate(key);
-            document.getElementById('modalNote').value = sh.note || '';
-
-            const sg = document.getElementById('shiftGrid');
-            sg.innerHTML = Object.entries(SHIFTS).map(([k, v]) => `
-    <button class="shift-opt ${modalSelected === k ? 'selected' : ''}" data-type="${k}"
-      style="${modalSelected === k ? `border-color:${v.color};background:${v.color}18;color:${v.color}` : ''}">
-      <div class="shift-opt-dot" style="background:${v.color}"></div>
-      ${v.label}
+  const sg=document.getElementById('shiftGrid');
+  sg.innerHTML=Object.entries(SHIFTS).map(([k,v])=>`
+    <button class="shift-opt ${modalSelected===k?'selected':''}" data-type="${k}"
+      style="${modalSelected===k?`border-color:${v.color};background:${v.color}18;color:${v.color}`:''}">
+      <div class="shift-opt-dot" style="background:${v.color}"></div>${v.label}
     </button>`).join('');
 
-            sg.querySelectorAll('.shift-opt').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    modalSelected = btn.dataset.type;
-                    const v = SHIFTS[modalSelected];
-                    sg.querySelectorAll('.shift-opt').forEach(b => {
-                        b.classList.remove('selected');
-                        b.style.borderColor = ''; b.style.background = ''; b.style.color = '';
-                    });
-                    btn.classList.add('selected');
-                    btn.style.borderColor = v.color;
-                    btn.style.background = v.color + '18';
-                    btn.style.color = v.color;
-                });
-            });
+  sg.querySelectorAll('.shift-opt').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      modalSelected=btn.dataset.type;
+      const v=SHIFTS[modalSelected];
+      sg.querySelectorAll('.shift-opt').forEach(b=>{
+        b.classList.remove('selected');b.style.borderColor='';b.style.background='';b.style.color='';
+      });
+      btn.classList.add('selected');
+      btn.style.borderColor=v.color;btn.style.background=v.color+'18';btn.style.color=v.color;
+    });
+  });
 
-            document.getElementById('modalOverlay').style.display = 'flex';
-            setTimeout(() => document.getElementById('modalNote').focus(), 100);
-        }
+  document.getElementById('modalOverlay').style.display='flex';
+  setTimeout(()=>document.getElementById('modalNote').focus(),100);
+}
 
-        function closeModal() {
-            document.getElementById('modalOverlay').style.display = 'none';
-            modalKey = null;
-            modalSelected = null;
-        }
+function closeModal(){
+  document.getElementById('modalOverlay').style.display='none';
+  modalKey=null;modalSelected=null;
+}
 
-        document.getElementById('modalOverlay').addEventListener('click', e => {
-            if (e.target === document.getElementById('modalOverlay')) closeModal();
-        });
-        document.getElementById('modalCancel').addEventListener('click', closeModal);
-        document.getElementById('modalClear').addEventListener('click', () => {
-            setShift(modalKey, null, ''); closeModal(); toast('Day cleared');
-        });
-        document.getElementById('modalSave').addEventListener('click', () => {
-            const note = document.getElementById('modalNote').value.trim();
-            if (!modalSelected && !note) { setShift(modalKey, null, ''); }
-            else { setShift(modalKey, modalSelected, note); }
-            closeModal();
-            toast(modalSelected ? SHIFTS[modalSelected].label + ' saved' : 'Note saved');
-        });
+document.getElementById('modalOverlay').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modalOverlay'))closeModal();
+});
+document.getElementById('modalCancel').addEventListener('click',closeModal);
+document.getElementById('modalClear').addEventListener('click',()=>{
+  setShift(modalKey,null,'');closeModal();toast('Day cleared');
+});
+document.getElementById('modalSave').addEventListener('click',()=>{
+  const note=document.getElementById('modalNote').value.trim();
+  if(!modalSelected&&!note)setShift(modalKey,null,'');
+  else setShift(modalKey,modalSelected,note);
+  closeModal();
+  toast(modalSelected?SHIFTS[modalSelected].label+' saved':'Note saved');
+});
 
-        // ─── YEAR NAV ───────────────────────────────────────────────────────────────
-        document.getElementById('prevY').addEventListener('click', () => { year--; renderAll(); });
-        document.getElementById('nextY').addEventListener('click', () => { year++; renderAll(); });
+// ── CONTROLS ─────────────────────────────────────────────────────────────────
+document.getElementById('prevY').addEventListener('click',()=>{year--;renderAll();});
+document.getElementById('nextY').addEventListener('click',()=>{year++;renderAll();});
+document.getElementById('phToggleBtn').addEventListener('click',()=>{showPH=!showPH;renderAll();});
+document.getElementById('obsToggleBtn').addEventListener('click',()=>{showObs=!showObs;renderAll();});
 
-        // ─── CLEAR YEAR ─────────────────────────────────────────────────────────────
-        document.getElementById('clearYearBtn').addEventListener('click', () => {
-            if (!confirm(`Clear all shifts for ${year}? This cannot be undone.`)) return;
-            Object.keys(db).forEach(k => { if (k.startsWith(String(year) + '-')) delete db[k]; });
-            save(); renderAll(); toast(`${year} cleared`);
-        });
+document.getElementById('clearYearBtn').addEventListener('click',()=>{
+  if(!confirm(`Clear all logged shifts for ${year}?`))return;
+  Object.keys(db).forEach(k=>{if(k.startsWith(String(year)+'-'))delete db[k];});
+  save();renderAll();toast(`${year} cleared`);
+});
 
-        // ─── EXPORT ─────────────────────────────────────────────────────────────────
-        document.getElementById('exportBtn').addEventListener('click', () => {
-            const rows = [['Date', 'Day', 'Shift', 'Note']];
-            for (let m = 0; m < 12; m++) {
-                const days = daysInMonth(year, m);
-                for (let d = 1; d <= days; d++) {
-                    const key = makeKey(year, m, d);
-                    const sh = getShift(key);
-                    if (sh.type) {
-                        const dt = new Date(year, m, d);
-                        const dayName = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(dt.getDay() + 6) % 7];
-                        rows.push([key, dayName, SHIFTS[sh.type]?.label || sh.type, sh.note || '']);
-                    }
-                }
-            }
-            const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const a = document.createElement('a');
-            a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-            a.download = `ShiftCalendar_${year}.csv`;
-            a.click();
-            toast(`Exported ${rows.length - 1} shifts`);
-        });
+document.getElementById('exportBtn').addEventListener('click',()=>{
+  const obs=getObs(year);
+  const rows=[['Date','Weekday','Shift','Events','Note']];
+  for(let m=0;m<12;m++){
+    const days=daysInMonth(year,m);
+    for(let d=1;d<=days;d++){
+      const key=makeKey(year,m,d);
+      const sh=getShift(key);
+      const dayObs=(obs[key]||[]).map(o=>o.name).join('; ');
+      if(sh.type||dayObs){
+        const dt=new Date(year,m,d);
+        const dayName=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][(dt.getDay()+6)%7];
+        rows.push([key,dayName,sh.type?SHIFTS[sh.type]?.label||sh.type:'',dayObs,sh.note||'']);
+      }
+    }
+  }
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`ShiftTrack_${year}.csv`;a.click();
+  toast(`Exported ${rows.length-1} rows`);
+});
 
-        // ─── TOAST ──────────────────────────────────────────────────────────────────
-        let toastTimer;
-        function toast(msg) {
-            let el = document.querySelector('.toast');
-            if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
-            el.textContent = msg;
-            el.style.opacity = '1';
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 350); }, 2200);
-        }
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft'){year--;renderAll();}
+  if(e.key==='ArrowRight'){year++;renderAll();}
+  if(e.key==='h'||e.key==='H'){showPH=!showPH;renderAll();}
+  if(e.key==='e'||e.key==='E'){showObs=!showObs;renderAll();}
+});
 
-        // ─── KEYBOARD SHORTCUTS ─────────────────────────────────────────────────────
-        document.addEventListener('keydown', e => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.key === 'ArrowLeft') { year--; renderAll(); }
-            if (e.key === 'ArrowRight') { year++; renderAll(); }
-        });
-
-        // ─── INIT ───────────────────────────────────────────────────────────────────
-        load();
-
-        // Jump to current year
-        year = TODAY.getFullYear();
-        if (year < 2026) year = 2026;
-
-        renderAll();
-
-        // Scroll today's month into view on first load (mobile UX)
-        setTimeout(() => {
-            const todayCell = document.querySelector('.day-cell.today');
-            if (todayCell) todayCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 300);
-    </script>
+// ── INIT ─────────────────────────────────────────────────────────────────────
+load();
+renderAll();
+setTimeout(()=>{
+  const c=document.querySelector('.day-cell.today');
+  if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
+},350);
+</script>
 </body>
-
 </html>
